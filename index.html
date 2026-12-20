@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090908" id="metaThemeColor">
+<meta name="referrer" content="no-referrer">
+<meta name="application-name" content="Solis">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Solis">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" id="appFavicon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="styles.css">
+<title>Solis</title>
+</head>
+<body>
+<div class="intro-splash" id="introSplash" aria-hidden="true" title="Clique para pular">
+  <div class="intro-inner">
+    <div class="intro-emblem">✦</div>
+    <div class="intro-title">Sol<span>is</span></div>
+    <div class="intro-bar"></div>
+  </div>
+</div>
+<canvas id="goldDust" aria-hidden="true"></canvas>
+
+<div class="app">
+  <header>
+    <div class="brand"><span class="mark">✦</span>Solis</div>
+    <div class="header-actions">
+      <button class="icon-btn" id="notesBtn" type="button" title="Notas rápidas (local)" aria-label="Abrir notas rápidas" aria-expanded="false">
+        <svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h9l5 5v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5z"/><path d="M14 3v5h5"/><path d="M8 13h8M8 17h5"/></svg>
+      </button>
+      <button class="icon-btn" id="historyBtn" type="button" title="Histórico local" aria-label="Abrir histórico local" aria-expanded="false">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      </button>
+      <button class="icon-btn" id="settingsBtn" type="button" title="Configurações do Solis (Ctrl+,)" aria-label="Abrir configurações" aria-expanded="false">
+        <span class="shield-dot" id="shieldDot"></span>
+        <svg viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Saudação discreta com hora -->
+    <div class="greeting-bar" id="greetingBar">
+      <span class="greeting-time" id="clockTime">--:--</span>
+      <span class="greeting-sep"></span>
+      <span id="greetingText">Olá</span>
+    </div>
+
+    <h1 class="logo">Sol<span>is</span></h1>
+
+    <div class="search-row">
+      <!-- Bolinha de país -->
+      <div class="country-wrap">
+        <button class="country-ball" id="countryBtn" type="button" aria-haspopup="listbox" aria-expanded="false" title="Escolher país das informações">
+          <span class="flag-circle" id="activeFlag"></span>
+          <span class="country-code-pill" id="activeCode">BR</span>
+        </button>
+
+        <div class="country-menu" id="countryMenu" role="listbox" aria-label="Selecionar país">
+          <div class="country-menu-head">
+            <div class="country-menu-title">País das informações</div>
+            <input class="country-filter" id="countryFilter" type="search" placeholder="Filtrar país..." autocomplete="off">
+          </div>
+          <div class="country-list" id="countryList"></div>
+        </div>
+      </div>
+
+      <!-- Barra Omnibox + Sugestões -->
+      <div class="omnibox-wrap">
+        <form class="search" id="searchForm" autocomplete="off">
+          <span class="search-icon" id="searchModeIcon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          </span>
+          <span class="bang-pill" id="bangPill"></span>
+          <input id="query" type="search" placeholder="Pesquise, digite um site ou use !yt !maps !img..." autocomplete="off" spellcheck="false" aria-label="Pesquisar na web ou digitar endereço" aria-autocomplete="list" aria-controls="suggestions">
+          <button class="voice-btn" id="voiceBtn" type="button" title="Pesquisar por voz" aria-label="Pesquisar por voz">
+            <svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 17v4M8 21h8"/></svg>
+          </button>
+          <div class="engine-wrap">
+            <select id="engine" aria-label="Mecanismo de pesquisa">
+              <option value="brave">Brave</option>
+              <option value="ddg">DuckDuckGo</option>
+              <option value="startpage">Startpage</option>
+              <option value="ecosia">Ecosia</option>
+              <option value="yahoo">Yahoo</option>
+              <option value="youtube">YouTube</option>
+              <option value="qwant">Qwant</option>
+              <option value="google">Google</option>
+              <option value="bing">Bing</option>
+            </select>
+          </div>
+          <button class="submit" type="submit" aria-label="Ir ou pesquisar">↗</button>
+        </form>
+
+        <div class="suggestions" id="suggestions" role="listbox" aria-label="Sugestões de busca"></div>
+      </div>
+    </div>
+
+    <!-- Chips de busca rápida (estilo App Mobile) -->
+    <div class="mode-chips" id="modeChips" role="tablist" aria-label="Tipo de busca">
+      <button class="mode-chip active" data-mode="web" type="button" role="tab" aria-selected="true">Tudo</button>
+      <button class="mode-chip" data-mode="img" type="button" role="tab" aria-selected="false">Imagens</button>
+      <button class="mode-chip" data-mode="yt" type="button" role="tab" aria-selected="false">Vídeos</button>
+      <button class="mode-chip" data-mode="news" type="button" role="tab" aria-selected="false">Notícias</button>
+      <button class="mode-chip" data-mode="maps" type="button" role="tab" aria-selected="false">Mapas</button>
+      <button class="mode-chip" data-mode="tr" type="button" role="tab" aria-selected="false">Tradutor</button>
+    </div>
+
+    <!-- Atalhos rápidos limpos -->
+    <section class="dial-section" id="dialSection" aria-label="Atalhos rápidos">
+      <div class="dial-grid" id="dialGrid"></div>
+    </section>
+  </main>
+  <!-- Barra de Navegação Inferior (Mobile App) -->
+  <nav class="bottom-nav" aria-label="Navegação principal do aplicativo">
+    <button class="bnav-btn active" id="bnavHome" type="button" aria-label="Início">
+      <svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/></svg>
+      <span>Início</span>
+    </button>
+    <button class="bnav-btn" id="bnavNotes" type="button" aria-label="Notas">
+      <svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h9l5 5v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5z"/><path d="M14 3v5h5"/><path d="M8 13h8M8 17h5"/></svg>
+      <span>Notas</span>
+    </button>
+    <button class="bnav-btn" id="bnavHistory" type="button" aria-label="Histórico">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      <span>Histórico</span>
+    </button>
+    <button class="bnav-btn" id="bnavSettings" type="button" aria-label="Ajustes">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span>Ajustes</span>
+    </button>
+  </nav>
+</div>
+
+<!-- Backdrop compartilhado das gavetas -->
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
+
+<!-- Gaveta de Configurações Completas -->
+<aside class="drawer" id="settingsDrawer" aria-label="Configurações do Solis">
+  <div class="drawer-head">
+    <h2>⚙ Configurações</h2>
+    <button class="close-x" id="closeSettings" type="button" aria-label="Fechar configurações">×</button>
+  </div>
+
+  <div class="tabs" role="tablist">
+    <button class="tab-btn active" data-tab="appearance" role="tab" aria-selected="true" type="button">Aparência</button>
+    <button class="tab-btn" data-tab="security" role="tab" aria-selected="false" type="button">Blindagem</button>
+    <button class="tab-btn" data-tab="stats" role="tab" aria-selected="false" type="button">Info & App</button>
+  </div>
+
+  <div class="drawer-body">
+    <!-- Aba Aparência & Preferências -->
+    <div class="tab-panel active" id="tab-appearance">
+      <div class="section-label">Tema de Cor</div>
+      <div class="theme-grid" role="radiogroup" aria-label="Escolher tema de cor">
+        <button class="theme-option" type="button" data-theme-choice="gold">
+          <span class="theme-swatch swatch-gold"></span>
+          <span>Dourado</span>
+        </button>
+        <button class="theme-option" type="button" data-theme-choice="amber">
+          <span class="theme-swatch swatch-amber"></span>
+          <span>Âmbar</span>
+        </button>
+        <button class="theme-option" type="button" data-theme-choice="silver">
+          <span class="theme-swatch swatch-silver"></span>
+          <span>Prateado</span>
+        </button>
+      </div>
+
+      <div class="section-label">Saudação & Tela Inicial</div>
+      <label class="setting-label" for="userNameInput">Seu nome na saudação</label>
+      <input class="setting-input" id="userNameInput" type="text" maxlength="28" placeholder="Ex: Julian">
+
+      <div class="toggle-row">
+        <div class="toggle-info">
+          <strong>Mostrar saudação com hora</strong>
+          <span>Exibe o relógio e "Bom dia / Boa tarde / Boa noite".</span>
+        </div>
+        <label class="switch"><input type="checkbox" id="optShowGreeting"><span class="slider"></span></label>
+      </div>
+
+      <div class="toggle-row">
+        <div class="toggle-info">
+          <strong>Mostrar atalhos rápidos</strong>
+          <span>Exibe seus sites favoritos abaixo da barra de pesquisa.</span>
+        </div>
+        <label class="switch"><input type="checkbox" id="optShowDials"><span class="slider"></span></label>
+      </div>
+
+      <div class="toggle-row">
+        <div class="toggle-info">
+          <strong>Sugestões ao digitar</strong>
+          <span>Mostra ideias locais, atalhos !bang e histórico abaixo da busca.</span>
+        </div>
+        <label class="switch"><input type="checkbox" id="optSuggestions"><span class="slider"></span></label>
+      </div>
+
+      <div class="toggle-row">
+        <div class="toggle-info">
+          <strong>Fundo e poeira animados</strong>
+          <span>Ondas de luz e partículas flutuantes estilo PlayStation.</span>
+        </div>
+        <label class="switch"><input type="checkbox" id="optBgAnim"><span class="slider"></span></label>
+      </div>
+
+      <div class="toggle-row">
+        <div class="toggle-info">
+          <strong>Efeito de entrada (Splash)</strong>
+          <span>Exibe a animação do Solis ao abrir o link ou aplicativo.</span>
+        </div>
+        <label class="switch"><input type="checkbox" id="optIntroAnim"><span class="slider"></span></label>
+      </div>
+
+      <div class="btn-row mt-8">
+        <button class="btn-soft" id="replayIntroBtn" type="button">Testar efeito de entrada</button>
+      </div>
+
+      <div class="section-label">Buscador Padrão</div>
+      <select class="setting-select" id="defaultEngineSelect">
+        <option value="brave">Brave Search (Privado)</option>
+        <option value="ddg">DuckDuckGo (Privado)</option>
+        <option value="startpage">Startpage (Privado)</option>
+        <option value="ecosia">Ecosia (Ecológico)</option>
+        <option value="yahoo">Yahoo</option>
+        <option value="youtube">YouTube</option>
+        <option value="qwant">Qwant (Privado)</option>
+        <option value="google">Google (Sem personalização)</option>
+        <option value="bing">Bing</option>
+      </select>
+    </div>
+
+    <!-- Aba Blindagem -->
+    <div class="tab-panel" id="tab-security">
+      <div class="section-label">Proteção de Conexão</div>
+
+      <div class="toggle-row">
+        <div class="toggle-info">
+          <strong>Forçar HTTPS (HTTPS-Only)</strong>
+          <span>Eleva endereços HTTP para HTTPS automaticamente.</span>
+        </div>
+        <label class="switch"><input type="checkbox" id="optHttps"><span class="slider"></span></label>
+      </div>
+
+      <div class="toggle-row">
+        <div class="toggle-info">
+          <strong>Remover rastreadores de URL</strong>
+          <span>Limpa utm_*, fbclid, gclid, si e similares antes de abrir links.</span>
+        </div>
+        <label class="switch"><input type="checkbox" id="optCleanUrl"><span class="slider"></span></label>
+      </div>
+
+      <div class="toggle-row">
+        <div class="toggle-info">
+          <strong>Zero Referrer (Sem origem)</strong>
+          <span>Impede que sites descubram de onde você veio.</span>
+        </div>
+        <label class="switch"><input type="checkbox" id="optNoRef"><span class="slider"></span></label>
+      </div>
+
+      <div class="toggle-row">
+        <div class="toggle-info">
+          <strong>Abrir em nova aba isolada</strong>
+          <span>Mantém o Solis aberto e isola o destino com noopener.</span>
+        </div>
+        <label class="switch"><input type="checkbox" id="optNewTab"><span class="slider"></span></label>
+      </div>
+
+      <div class="section-label">Privacidade Local</div>
+
+      <div class="toggle-row">
+        <div class="toggle-info">
+          <strong>Guardar histórico local</strong>
+          <span>Salva suas últimas buscas somente neste aparelho.</span>
+        </div>
+        <label class="switch"><input type="checkbox" id="optSaveHistory"><span class="slider"></span></label>
+      </div>
+
+      <div class="section-label">Backup e Dados</div>
+      <div class="btn-row">
+        <button class="btn-soft" id="exportBtn" type="button">Exportar backup</button>
+        <button class="btn-soft" id="importBtn" type="button">Importar backup</button>
+      </div>
+      <input type="file" id="importFile" accept="application/json" class="is-hidden">
+      <button class="btn-danger" id="wipeBtn" type="button">Limpar todos os dados locais</button>
+    </div>
+
+    <!-- Aba Info, Estatísticas, Bangs & App (PWA) -->
+    <div class="tab-panel" id="tab-stats">
+      <div class="section-label">Aplicativo Solis (Celular)</div>
+      <button class="btn-accent" id="installAppBtn" type="button">Instalar Solis na tela inicial</button>
+      <div class="info-box mt-10" id="pwaGuide">
+        <strong>Android (Chrome):</strong> toque em <em>Instalar aplicativo</em> ou no menu <strong>⋮ → Adicionar à tela inicial</strong> para substituir o app do Google.<br>
+        <strong>iPhone (Safari):</strong> toque em <em>Compartilhar → Adicionar à Tela de Início</em>.<br>
+        <strong>Offline:</strong> funciona mesmo sem internet graças ao Service Worker.
+      </div>
+
+      <div class="section-label">Atalhos de Rótulo (!bangs)</div>
+      <div class="bang-grid">
+        <div class="bang-chip"><code>!yt</code><span>YouTube</span></div>
+        <div class="bang-chip"><code>!maps</code><span>Mapas</span></div>
+        <div class="bang-chip"><code>!img</code><span>Imagens</span></div>
+        <div class="bang-chip"><code>!w</code><span>Wikipedia</span></div>
+        <div class="bang-chip"><code>!gh</code><span>GitHub</span></div>
+        <div class="bang-chip"><code>!tr</code><span>Tradutor</span></div>
+        <div class="bang-chip"><code>!news</code><span>Notícias</span></div>
+        <div class="bang-chip"><code>!eco</code><span>Ecosia</span></div>
+      </div>
+      <div class="section-label">Meus !bangs personalizados</div>
+      <form class="custom-bang-form" id="customBangForm">
+        <input class="setting-input cb-key" id="cbKeyInput" type="text" placeholder="!gpt" maxlength="10" required>
+        <input class="setting-input cb-name" id="cbNameInput" type="text" placeholder="Nome" maxlength="16" required>
+        <input class="setting-input cb-url" id="cbUrlInput" type="text" placeholder="https://site.com/search?q={q}" required>
+        <button class="btn-soft cb-add" type="submit">+ Salvar</button>
+      </form>
+      <div class="custom-bang-list" id="customBangList"></div>
+
+
+      <div class="section-label">Resumo de Proteção</div>
+      <div class="stats-stack">
+        <div class="stat-card">
+          <span class="stat-label">Rastreadores removidos de URLs</span>
+          <span class="stat-val safe" id="statTrackers">0</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Conexões elevadas para HTTPS</span>
+          <span class="stat-val" id="statHttps">0</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Buscas regionais protegidas</span>
+          <span class="stat-val" id="statSearches">0</span>
+        </div>
+      </div>
+
+      <div class="info-box" id="statusSummary"></div>
+    </div>
+  </div>
+</aside>
+
+<!-- Gaveta de Histórico Local -->
+<aside class="drawer" id="historyDrawer" aria-label="Histórico local">
+  <div class="drawer-head">
+    <h2>◷ Histórico Local</h2>
+    <button class="close-x" id="closeHistory" type="button" aria-label="Fechar histórico">×</button>
+  </div>
+  <div class="drawer-body">
+    <input class="history-search" id="historySearch" type="search" placeholder="Filtrar histórico local..." autocomplete="off">
+    <div class="history-list" id="historyList"></div>
+    <button class="btn-danger is-hidden" id="clearHistoryBtn" type="button">Limpar histórico</button>
+  </div>
+</aside>
+<!-- Gaveta de Notas Rápidas -->
+<aside class="drawer" id="notesDrawer" aria-label="Notas rápidas">
+  <div class="drawer-head">
+    <h2>✎ Notas Rápidas</h2>
+    <button class="close-x" id="closeNotes" type="button" aria-label="Fechar notas">×</button>
+  </div>
+  <div class="drawer-body notes-body">
+    <textarea class="notes-area" id="notesArea" placeholder="Escreva anotações rápidas, links ou lembretes... Tudo fica salvo automaticamente apenas neste aparelho."></textarea>
+    <div class="notes-footer">
+      <span class="notes-status" id="notesStatus">Salvo localmente</span>
+      <button class="btn-ghost" id="clearNotesBtn" type="button">Limpar</button>
+    </div>
+  </div>
+</aside>
+
+
+<!-- Modal Adicionar Atalho -->
+<div class="modal-backdrop" id="dialModal" role="dialog" aria-modal="true" aria-labelledby="dialModalTitle">
+  <div class="modal">
+    <h3 id="dialModalTitle">Novo atalho</h3>
+    <form id="dialForm">
+      <div class="field">
+        <label for="dialNameInput">Nome</label>
+        <input id="dialNameInput" type="text" placeholder="Ex: Wikipedia" required maxlength="24">
+      </div>
+      <div class="field">
+        <label for="dialUrlInput">Endereço (URL)</label>
+        <input id="dialUrlInput" type="text" placeholder="Ex: pt.wikipedia.org" required>
+      </div>
+      <div class="modal-btns">
+        <button class="btn-ghost" id="cancelDial" type="button">Cancelar</button>
+        <button class="btn-primary" type="submit">Salvar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+</body>
+</html>

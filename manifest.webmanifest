@@ -1,0 +1,61 @@
+{
+  "id": "/solis-app/",
+  "name": "Solis — Busca Privada",
+  "short_name": "Solis",
+  "description": "Substitua o app do Google por um aplicativo de busca privado com seletor de país, busca por voz, !bangs e temas.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#090908",
+  "theme_color": "#090908",
+  "lang": "pt-BR",
+  "categories": [
+    "utilities",
+    "productivity"
+  ],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Pesquisar por Voz",
+      "short_name": "Voz",
+      "url": "./index.html#voice",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Notas Rápidas",
+      "short_name": "Notas",
+      "url": "./index.html#notes",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ]
+}
